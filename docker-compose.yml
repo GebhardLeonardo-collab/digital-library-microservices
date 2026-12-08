@@ -1,0 +1,57 @@
+services:
+  nginx-gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - svc-catalog
+      - svc-loans
+      - svc-members
+    networks:
+      - library-net
+
+  svc-catalog:
+    build: ./svc-catalog
+    ports:
+      - "8091:8091"
+    environment:
+      - REDIS_HOST=redis-cache
+    depends_on:
+      - redis-cache
+    networks:
+      - library-net
+
+  svc-loans:
+    build: ./svc-loans
+    ports:
+      - "8092:8092"
+    environment:
+      - REDIS_HOST=redis-cache
+    depends_on:
+      - redis-cache
+    networks:
+      - library-net
+
+  svc-members:
+    build: ./svc-members
+    ports:
+      - "8093:8093"
+    environment:
+      - REDIS_HOST=redis-cache
+    depends_on:
+      - redis-cache
+    networks:
+      - library-net
+
+  redis-cache:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - library-net
+
+networks:
+  library-net:
+    driver: bridge
