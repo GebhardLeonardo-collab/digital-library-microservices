@@ -22,10 +22,8 @@ services:
       - DB_USER=postgres
       - DB_PASS=postgres
     depends_on:
-      redis-cache:
-        condition: service_started
-      postgres:
-        condition: service_healthy
+      - redis-cache
+      - postgres
     networks:
       - library-net
 
@@ -39,10 +37,8 @@ services:
       - DB_USER=postgres
       - DB_PASS=postgres
     depends_on:
-      redis-cache:
-        condition: service_started
-      postgres:
-        condition: service_healthy
+      - redis-cache
+      - postgres
     networks:
       - library-net
 
@@ -56,10 +52,8 @@ services:
       - DB_USER=postgres
       - DB_PASS=postgres
     depends_on:
-      redis-cache:
-        condition: service_started
-      postgres:
-        condition: service_healthy
+      - redis-cache
+      - postgres
     networks:
       - library-net
 
@@ -79,12 +73,6 @@ services:
       POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
     networks:
       - library-net
 
