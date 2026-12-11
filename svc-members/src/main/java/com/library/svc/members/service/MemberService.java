@@ -2,14 +2,12 @@ package com.library.svc.members.service;
 
 import com.library.svc.members.model.Member;
 import com.library.svc.members.dto.MemberResponse;
+import com.library.svc.members.repository.MemberRepository;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class MemberService {
@@ -19,19 +17,18 @@ public class MemberService {
     private static final long DATABASE_DELAY_MS = 80;
 
     private final RedisTemplate<String, Member> redisTemplate;
-    private final Map<String, Member> database = new ConcurrentHashMap<>();
-    private final AtomicInteger counter = new AtomicInteger(0);
+    private final MemberRepository repository;
 
-    public MemberService(RedisTemplate<String, Member> redisTemplate) {
+    public MemberService(RedisTemplate<String, Member> redisTemplate, MemberRepository repository) {
         this.redisTemplate = redisTemplate;
+        this.repository = repository;
     }
 
     public Member create(Member member) {
-        member.setId(String.format("M%03d", counter.incrementAndGet()));
+        member.setId(String.format("M%03d", repository.count() + 1));
         member.setRegistrationDate(LocalDate.now().toString());
         member.setActiveLoans(0);
-        database.put(member.getId(), member);
-        return member;
+        return repository.save(member);
     }
 
     public MemberResponse findById(String id) {
@@ -43,7 +40,7 @@ public class MemberService {
         }
 
         simulateDatabaseDelay();
-        Member member = database.get(id);
+        Member member = repository.findById(id).orElse(null);
         if (member == null) {
             return null;
         }

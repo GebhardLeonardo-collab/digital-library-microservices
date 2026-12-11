@@ -18,8 +18,14 @@ services:
       - "8091:8091"
     environment:
       - REDIS_HOST=redis-cache
+      - DB_HOST=postgres
+      - DB_USER=postgres
+      - DB_PASS=postgres
     depends_on:
-      - redis-cache
+      redis-cache:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - library-net
 
@@ -29,8 +35,14 @@ services:
       - "8092:8092"
     environment:
       - REDIS_HOST=redis-cache
+      - DB_HOST=postgres
+      - DB_USER=postgres
+      - DB_PASS=postgres
     depends_on:
-      - redis-cache
+      redis-cache:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - library-net
 
@@ -40,8 +52,14 @@ services:
       - "8093:8093"
     environment:
       - REDIS_HOST=redis-cache
+      - DB_HOST=postgres
+      - DB_USER=postgres
+      - DB_PASS=postgres
     depends_on:
-      - redis-cache
+      redis-cache:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - library-net
 
@@ -52,6 +70,27 @@ services:
     networks:
       - library-net
 
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - library-net
+
 networks:
   library-net:
     driver: bridge
+
+volumes:
+  postgres_data:

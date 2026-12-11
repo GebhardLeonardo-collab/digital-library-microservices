@@ -1,0 +1,3 @@
+CREATE DATABASE db_catalog;
+CREATE DATABASE db_loans;
+CREATE DATABASE db_members;

@@ -2,11 +2,10 @@ package com.library.svc.catalog.service;
 
 import com.library.svc.catalog.model.Book;
 import com.library.svc.catalog.dto.BookResponse;
+import com.library.svc.catalog.repository.BookRepository;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -17,15 +16,15 @@ public class BookService {
     private static final long DATABASE_DELAY_MS = 80;
 
     private final RedisTemplate<String, Book> redisTemplate;
-    private final Map<String, Book> database = new ConcurrentHashMap<>();
+    private final BookRepository repository;
 
-    public BookService(RedisTemplate<String, Book> redisTemplate) {
+    public BookService(RedisTemplate<String, Book> redisTemplate, BookRepository repository) {
         this.redisTemplate = redisTemplate;
+        this.repository = repository;
     }
 
     public Book save(Book book) {
-        database.put(book.getIsbn(), book);
-        return book;
+        return repository.save(book);
     }
 
     public BookResponse findByIsbn(String isbn) {
@@ -37,7 +36,7 @@ public class BookService {
         }
 
         simulateDatabaseDelay();
-        Book book = database.get(isbn);
+        Book book = repository.findById(isbn).orElse(null);
         if (book == null) {
             return null;
         }

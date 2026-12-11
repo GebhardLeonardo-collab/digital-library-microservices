@@ -1,9 +1,16 @@
 package com.library.svc.loans.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.io.Serializable;
 
+@Entity
+@Table(name = "loans")
 public class Loan implements Serializable {
 
+    @Id
     private String id;
     private String isbn;
     private String memberId;

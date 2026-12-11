@@ -2,12 +2,11 @@ package com.library.svc.loans.service;
 
 import com.library.svc.loans.model.Loan;
 import com.library.svc.loans.dto.LoanResponse;
+import com.library.svc.loans.repository.LoanRepository;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -18,10 +17,11 @@ public class LoanService {
     private static final long DATABASE_DELAY_MS = 80;
 
     private final RedisTemplate<String, Loan> redisTemplate;
-    private final Map<String, Loan> database = new ConcurrentHashMap<>();
+    private final LoanRepository repository;
 
-    public LoanService(RedisTemplate<String, Loan> redisTemplate) {
+    public LoanService(RedisTemplate<String, Loan> redisTemplate, LoanRepository repository) {
         this.redisTemplate = redisTemplate;
+        this.repository = repository;
     }
 
     public Loan create(Loan loan) {
@@ -30,8 +30,7 @@ public class LoanService {
         loan.setEstimatedReturnDate(LocalDate.now().plusDays(14).toString());
         loan.setActualReturnDate(null);
         loan.setStatus("ACTIVE");
-        database.put(loan.getId(), loan);
-        return loan;
+        return repository.save(loan);
     }
 
     public LoanResponse findById(String id) {
@@ -43,7 +42,7 @@ public class LoanService {
         }
 
         simulateDatabaseDelay();
-        Loan loan = database.get(id);
+        Loan loan = repository.findById(id).orElse(null);
         if (loan == null) {
             return null;
         }
@@ -53,12 +52,13 @@ public class LoanService {
     }
 
     public Loan returnLoan(String id) {
-        Loan loan = database.get(id);
+        Loan loan = repository.findById(id).orElse(null);
         if (loan == null) {
             return null;
         }
         loan.setActualReturnDate(LocalDate.now().toString());
         loan.setStatus("RETURNED");
+        repository.save(loan);
         redisTemplate.delete(CACHE_PREFIX + id);
         return loan;
     }

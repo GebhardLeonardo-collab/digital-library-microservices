@@ -1,9 +1,16 @@
 package com.library.svc.catalog.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.io.Serializable;
 
+@Entity
+@Table(name = "books")
 public class Book implements Serializable {
 
+    @Id
     private String isbn;
     private String title;
     private String author;
